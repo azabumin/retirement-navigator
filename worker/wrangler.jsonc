@@ -1,0 +1,18 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "retirement-navigator-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-08-01",
+  "observability": {
+    "enabled": true
+  },
+  // Origins allowed to call this API, comma-separated.
+  "vars": {
+    "ALLOWED_ORIGINS": "https://azabumin.github.io"
+  },
+  "kv_namespaces": [
+    { "binding": "RATE_LIMIT_KV", "id": "1f39a99018934eb9b1624666bc0d775b" }
+  ]
+  // ANTHROPIC_API_KEY is NOT set here — it's a secret.
+  // Run: wrangler secret put ANTHROPIC_API_KEY
+}

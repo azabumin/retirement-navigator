@@ -1,0 +1,297 @@
+import { Platform } from 'react-native';
+import type { Lang } from '../types';
+
+// Ships with ko/ja/en fully built out first (verified working end-to-end) -- the remaining
+// 8 languages (vi/zh/id/tl/th/my/ne/pt) are a planned fast-follow, not silently skipped.
+// detectDefaultLang() below still resolves all 11 browser locales; STRINGS[lang] falls back
+// to English in app/_layout-level code until those blocks are filled in.
+export const STRINGS: Partial<Record<Lang, Record<string, string>>> = {
+  ko: {
+    appTitle: '노후준비 내비게이터',
+    appSubtitle: '공적보장부터 먼저 계산하고, 진짜 부족한 부분만 확인하세요.',
+    chooseLanguage: '언어 선택',
+    homeIntro: '보험료 비교가 아니라, 공적제도를 먼저 반영한 뒤 진짜 부족한 금액을 계산합니다.',
+
+    kogakuTitle: '고액료요양비 계산기',
+    kogakuDesc: '의료비가 많이 나와도 실제 내 부담은 소득구간에 따라 정해진 한도까지만입니다.',
+    kaigoTitle: '개호보험 부담률 계산기',
+    kaigoDesc: '개호서비스 이용 시 자기부담이 1割·2割·3割 중 어디에 해당하는지 확인하세요.',
+    souzokuTitle: '상속세 비과세한도 계산기',
+    souzokuDesc: '종신보험 가입 시 적용되는 생명보험금 비과세한도를 계산합니다.',
+    hikakuTitle: '지금 vs 나중 비교',
+    hikakuDesc: '보험사 견적 두 개(지금·나중)를 넣으면 미루는 게 얼마나 손해인지 계산해 드립니다.',
+    ocrTitle: '건강기록 정리',
+    ocrDesc: '건강검진표·약수첩 사진을 찍으면 알아보기 쉽게 정리해 드립니다.',
+
+    trialDaysLeftTemplate: '무료체험 {days}일 남음 (이 계산기들은 체험 끝나도 계속 무료입니다)',
+    trialDaysLeftShort: '무료체험 {days}일 남음',
+    freeForeverNote: '계산기 4종은 평생 무료입니다.',
+
+    back: '← 홈으로',
+    calculate: '계산하기',
+    resultTitle: '계산 결과',
+    disclaimerGeneral: '이 계산 결과는 참고용 추정치입니다. 실제 금액·판정은 개인 상황과 제도 변경, 필요 시 보험사·세무서의 최종 확인에 따라 달라질 수 있습니다. 정확한 판단은 보험설계사·세무사 등 전문가와 상담하세요.',
+
+    // 고액료요양비
+    kogakuIntro: '월 총 의료비와 소득구간을 입력하면, 고액료요양비제도 적용 후 실제 자기부담 한도를 계산합니다. (2026년 8월 개정 기준, 70세 미만)',
+    bracketLabel: '소득구간 (연수입 목안)',
+    bracketA: '약 1,160만円 이상',
+    bracketI: '약 770만~1,160만円',
+    bracketU: '약 370만~770万円',
+    bracketE: '약 370万円 이하',
+    bracketO: '주민세 비과세 세대',
+    totalMedicalCostLabel: '이번 달 총 의료비 (円)',
+    selfPayLimitLabel: '이번 달 자기부담 한도',
+    savedAmountLabel: '공적제도로 줄어드는 금액',
+    multipleUseLabel: '12개월 내 4회째 이후 (다수해당) 한도',
+    annualCapLabel: '세대 연간 상한 (2026년 8월 신설)',
+    kogakuNote: '실제 소득구분 판정은 세대의 표준보수월액·과세소득 등 정확한 기준으로 결정됩니다. 이 계산기는 목안입니다.',
+
+    // 개호보험
+    kaigoIntro: '개호서비스 이용 시 자기부담 비율(1割/2割/3割)을 확인합니다.',
+    totalIncomeLabel: '본인 합계소득금액 (万円)',
+    pensionIncomeLabel: '연금수입 + 기타 합계소득 (万円)',
+    householdTypeLabel: '세대 유형',
+    householdSingle: '단신 세대',
+    householdMulti: '2인 이상 세대 (65세 이상 기준)',
+    careBurdenResultLabel: '자기부담 비율',
+    kaigoNote: '실제 판정은 매년 7월경 갱신되는 개호보험 부담할증에 따르며, 시정촌이 전년 소득을 기준으로 결정합니다.',
+
+    // 상속세
+    souzokuIntro: '종신보험 가입 시 생명보험금에 적용되는 상속세 비과세한도를 계산합니다.',
+    heirsCountLabel: '법정상속인 수',
+    lifeInsuranceExemptionLabel: '생명보험금 비과세한도',
+    basicDeductionLabel: '상속세 기초공제액 (참고)',
+    souzokuNote: '상속포기자가 있어도 법정상속인 수에는 포함해 계산합니다. 실제 세액은 전체 상속재산·특례 적용 여부에 따라 달라지니 세무사와 상담하세요.',
+
+    // 시점비교
+    hikakuIntro: '지금 가입할 때와 몇 년 미뤘을 때, 보험사 시뮬레이터에서 받은 견적 두 개를 넣어 총 납입액 차이를 계산합니다.',
+    currentAgeLabel: '현재 나이',
+    currentPremiumLabel: '지금 가입 시 월보험료 (円)',
+    delayYearsLabel: '몇 년 후 가입을 검토 중인가요?',
+    futurePremiumLabel: '{years}년 후 가입 시 예상 월보험료 (円)',
+    payoutEndAgeLabel: '납입 종료 예정 나이',
+    extraLifetimeCostLabel: '미룰 경우 총 납입액 차이',
+    monthsLostLabel: '그동안 보장 없이 지나가는 기간',
+    monthsUnit: '개월',
+    hikakuNote: '이 계산은 두 곳에서 실제로 받은 견적을 그대로 비교할 뿐, 미래 보험료를 예측하지 않습니다. 견적은 각 보험사 시뮬레이터에서 미리 받아두세요.',
+    hikakuHelperLink: '무료 견적 시뮬레이터는 대형 생보사 홈페이지에서 나이·성별만 입력해도 바로 받을 수 있습니다.',
+
+    // OCR
+    ocrIntro: '건강검진표나 약수첩 사진을 찍으면, 적힌 내용을 알아보기 쉬운 말로 정리해 드립니다. 진단이나 의학적 조언이 아닙니다.',
+    takePhoto: '카메라로 촬영',
+    pickPhoto: '갤러리에서 선택',
+    analyzing: '정리하고 있습니다...',
+    retry: '다시 시도',
+    tryAnother: '다른 사진으로 다시',
+    errorNetwork: '서버에 연결할 수 없습니다. 인터넷 연결을 확인해 주세요.',
+    errorRateLimited: '오늘 사용 가능한 횟수를 모두 사용했습니다. 내일 다시 시도해 주세요.',
+    errorFreeLimitReached: '무료체험이 끝난 후에는 하루 1회까지 이용하실 수 있습니다. 내일 다시 시도해 주세요.',
+    errorServer: '정리 중 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.',
+    documentTypeLabel: '문서 종류',
+    itemsTitle: '내용 정리',
+    flagNormal: '정상 범위',
+    flagAttention: '확인 필요',
+    flagUnclear: '판독 어려움',
+    generalNotesTitle: '전체 안내',
+    ocrDisclaimer: '이 내용은 문서에 적힌 것을 AI가 읽고 쉬운 말로 정리한 것으로, 의학적 진단이나 조언이 아닙니다. 정확한 해석은 반드시 의료진과 상담하세요.',
+  },
+  ja: {
+    appTitle: '老後準備ナビ',
+    appSubtitle: '公的保障を先に計算し、本当に足りない部分だけを確認しましょう。',
+    chooseLanguage: '言語を選択',
+    homeIntro: '保険料比較ではなく、公的制度を先に反映したうえで本当の不足額を計算します。',
+
+    kogakuTitle: '高額療養費 計算機',
+    kogakuDesc: '医療費が高額でも、実際の自己負担は所得区分ごとの上限までです。',
+    kaigoTitle: '介護保険 負担割合 計算機',
+    kaigoDesc: '介護サービス利用時の自己負担が1割・2割・3割のどれに該当するか確認します。',
+    souzokuTitle: '相続税 非課税枠 計算機',
+    souzokuDesc: '終身保険加入時に適用される生命保険金の非課税枠を計算します。',
+    hikakuTitle: '今 vs 後で比較',
+    hikakuDesc: '保険会社の見積り2つ(今・将来)を入力すると、先延ばしがどれだけ損か計算します。',
+    ocrTitle: '健康記録の整理',
+    ocrDesc: '健康診断票・お薬手帳の写真を撮ると、わかりやすく整理します。',
+
+    trialDaysLeftTemplate: '無料体験 残り{days}日 (計算機は体験終了後も引き続き無料です)',
+    trialDaysLeftShort: '無料体験 残り{days}日',
+    freeForeverNote: '4つの計算機は永久に無料です。',
+
+    back: '← ホームへ',
+    calculate: '計算する',
+    resultTitle: '計算結果',
+    disclaimerGeneral: 'この計算結果は参考の推定値です。実際の金額・判定は個人の状況や制度改正、必要に応じて保険会社・税務署の最終確認により異なる場合があります。正確な判断は保険代理店・税理士など専門家にご相談ください。',
+
+    kogakuIntro: '今月の総医療費と所得区分を入力すると、高額療養費制度適用後の自己負担上限を計算します。(2026年8月改定基準、70歳未満)',
+    bracketLabel: '所得区分(年収目安)',
+    bracketA: '約1,160万円以上',
+    bracketI: '約770万~1,160万円',
+    bracketU: '約370万~770万円',
+    bracketE: '約370万円以下',
+    bracketO: '住民税非課税世帯',
+    totalMedicalCostLabel: '今月の総医療費(円)',
+    selfPayLimitLabel: '今月の自己負担上限',
+    savedAmountLabel: '公的制度で軽減される金額',
+    multipleUseLabel: '12ヶ月内4回目以降(多数該当)の上限',
+    annualCapLabel: '世帯年間上限(2026年8月新設)',
+    kogakuNote: '実際の所得区分判定は世帯の標準報酬月額・課税所得など正確な基準で決まります。この計算機は目安です。',
+
+    kaigoIntro: '介護サービス利用時の自己負担割合(1割/2割/3割)を確認します。',
+    totalIncomeLabel: '本人の合計所得金額(万円)',
+    pensionIncomeLabel: '年金収入+その他合計所得(万円)',
+    householdTypeLabel: '世帯タイプ',
+    householdSingle: '単身世帯',
+    householdMulti: '2人以上世帯(65歳以上基準)',
+    careBurdenResultLabel: '自己負担割合',
+    kaigoNote: '実際の判定は毎年7月頃更新される介護保険負担割合証によるもので、市区町村が前年所得を基準に決定します。',
+
+    souzokuIntro: '終身保険加入時に生命保険金へ適用される相続税の非課税枠を計算します。',
+    heirsCountLabel: '法定相続人の数',
+    lifeInsuranceExemptionLabel: '生命保険金の非課税枠',
+    basicDeductionLabel: '相続税の基礎控除額(参考)',
+    souzokuNote: '相続放棄者がいても法定相続人の数には含めて計算します。実際の税額は相続財産全体・特例適用の有無により異なるため、税理士にご相談ください。',
+
+    hikakuIntro: '今加入する場合と数年後に加入する場合の、保険会社シミュレーターで受け取った見積り2つを入力し、総払込額の差を計算します。',
+    currentAgeLabel: '現在の年齢',
+    currentPremiumLabel: '今加入した場合の月額保険料(円)',
+    delayYearsLabel: '何年後の加入を検討していますか?',
+    futurePremiumLabel: '{years}年後加入時の予想月額保険料(円)',
+    payoutEndAgeLabel: '払込終了予定年齢',
+    extraLifetimeCostLabel: '先延ばしした場合の総払込額の差',
+    monthsLostLabel: 'その間、保障なく過ごす期間',
+    monthsUnit: 'ヶ月',
+    hikakuNote: 'この計算は2箇所で実際に受け取った見積りをそのまま比較するだけで、将来の保険料を予測するものではありません。見積りは各保険会社のシミュレーターで事前に取得してください。',
+    hikakuHelperLink: '無料見積りシミュレーターは大手生命保険会社のサイトで年齢・性別だけ入力してもすぐ受け取れます。',
+
+    ocrIntro: '健康診断票やお薬手帳の写真を撮ると、書かれている内容をわかりやすい言葉で整理します。診断や医学的アドバイスではありません。',
+    takePhoto: 'カメラで撮影',
+    pickPhoto: 'ギャラリーから選ぶ',
+    analyzing: '整理しています...',
+    retry: 'もう一度試す',
+    tryAnother: '別の写真でもう一度',
+    errorNetwork: 'サーバーに接続できません。インターネット接続をご確認ください。',
+    errorRateLimited: '本日利用できる回数の上限に達しました。明日もう一度お試しください。',
+    errorFreeLimitReached: '無料体験終了後は1日1回までご利用いただけます。明日もう一度お試しください。',
+    errorServer: '整理中に問題が発生しました。しばらくしてからもう一度お試しください。',
+    documentTypeLabel: '文書の種類',
+    itemsTitle: '内容整理',
+    flagNormal: '正常範囲',
+    flagAttention: '要確認',
+    flagUnclear: '判読困難',
+    generalNotesTitle: '全体のご案内',
+    ocrDisclaimer: 'この内容は文書に書かれていることをAIが読み取りわかりやすく整理したものであり、医学的な診断やアドバイスではありません。正確な解釈は必ず医療機関にご相談ください。',
+  },
+  en: {
+    appTitle: 'Retirement Navigator',
+    appSubtitle: 'Calculate your public benefits first, then see what you actually still need.',
+    chooseLanguage: 'Choose Language',
+    homeIntro: "Not a premium comparison — this reflects Japan's public systems first, then calculates what's genuinely missing.",
+
+    kogakuTitle: 'High-Cost Medical Calculator',
+    kogakuDesc: "Even a large medical bill is capped at a limit set by your income bracket.",
+    kaigoTitle: 'Care Insurance Burden-Rate Calculator',
+    kaigoDesc: 'Check whether your long-term care self-pay share is 10%, 20%, or 30%.',
+    souzokuTitle: 'Inheritance Tax Exemption Calculator',
+    souzokuDesc: 'Calculate the tax-free portion of a life insurance payout under whole-life coverage.',
+    hikakuTitle: 'Now vs. Later Comparison',
+    hikakuDesc: 'Enter two real quotes (now and later) to see how much delaying actually costs.',
+    ocrTitle: 'Health Record Organizer',
+    ocrDesc: 'Photograph a checkup result or medication notebook to get it organized in plain language.',
+
+    trialDaysLeftTemplate: '{days} days left in free trial (the calculators stay free even after the trial ends)',
+    trialDaysLeftShort: '{days} days left in free trial',
+    freeForeverNote: 'All four calculators are free forever.',
+
+    back: '← Back to Home',
+    calculate: 'Calculate',
+    resultTitle: 'Result',
+    disclaimerGeneral: "This result is a reference estimate. Actual amounts and determinations depend on your specific situation, future system changes, and (where relevant) final confirmation from an insurer or tax office. For an exact decision, consult an insurance agent or tax accountant.",
+
+    kogakuIntro: "Enter this month's total medical cost and income bracket to calculate your actual self-pay limit under Japan's High-Cost Medical Care system. (Based on the August 2026 revision, under age 70.)",
+    bracketLabel: 'Income Bracket (rough annual income guide)',
+    bracketA: 'About ¥11.6M+',
+    bracketI: 'About ¥7.7M–11.6M',
+    bracketU: 'About ¥3.7M–7.7M',
+    bracketE: 'Under about ¥3.7M',
+    bracketO: 'Resident-tax-exempt household',
+    totalMedicalCostLabel: "This Month's Total Medical Cost (¥)",
+    selfPayLimitLabel: "This Month's Self-Pay Limit",
+    savedAmountLabel: 'Amount Reduced by the Public System',
+    multipleUseLabel: 'Limit From the 4th+ High-Cost Month (within 12 months)',
+    annualCapLabel: 'Household Annual Cap (new as of August 2026)',
+    kogakuNote: "The real income-bracket determination uses your household's exact standard monthly remuneration and taxable income. This calculator gives a rough guide.",
+
+    kaigoIntro: 'Check your long-term care self-pay share (10%, 20%, or 30%).',
+    totalIncomeLabel: "Your Total Income (¥10,000 units)",
+    pensionIncomeLabel: 'Pension + Other Total Income (¥10,000 units)',
+    householdTypeLabel: 'Household Type',
+    householdSingle: 'Single-person household',
+    householdMulti: 'Two-or-more-person household (based on those 65+)',
+    careBurdenResultLabel: 'Your Self-Pay Share',
+    kaigoNote: 'The actual determination follows the Long-Term Care Insurance Burden Certificate renewed each July, decided by your municipality based on last year\'s income.',
+
+    souzokuIntro: 'Calculates the inheritance-tax-free portion of a whole-life insurance payout.',
+    heirsCountLabel: 'Number of Legal Heirs',
+    lifeInsuranceExemptionLabel: 'Life Insurance Tax-Free Amount',
+    basicDeductionLabel: 'Basic Inheritance Tax Deduction (for reference)',
+    souzokuNote: "Legal heirs are counted even if someone renounces their inheritance. The actual tax owed depends on the full estate and any special exemptions — consult a tax accountant.",
+
+    hikakuIntro: "Enter two real quotes from an insurer's simulator — one for signing up now, one for signing up later — to see the difference in total lifetime payments.",
+    currentAgeLabel: 'Current Age',
+    currentPremiumLabel: 'Monthly Premium If You Sign Up Now (¥)',
+    delayYearsLabel: 'How many years are you considering waiting?',
+    futurePremiumLabel: 'Estimated Monthly Premium in {years} Years (¥)',
+    payoutEndAgeLabel: 'Age When Payments End',
+    extraLifetimeCostLabel: 'Extra Total Cost From Waiting',
+    monthsLostLabel: 'Time Spent Without Coverage in the Meantime',
+    monthsUnit: ' months',
+    hikakuNote: "This just compares two quotes you actually obtained — it does not predict future premiums. Get both quotes from insurer simulators first.",
+    hikakuHelperLink: 'Free quote simulators on major life insurers\' sites give an instant estimate from just your age and gender.',
+
+    ocrIntro: 'Photograph a health checkup result or medication notebook, and it will be organized into plain language. This is not a diagnosis or medical advice.',
+    takePhoto: 'Take Photo',
+    pickPhoto: 'Choose from Gallery',
+    analyzing: 'Organizing...',
+    retry: 'Try Again',
+    tryAnother: 'Try Another Photo',
+    errorNetwork: 'Could not connect to the server. Please check your internet connection.',
+    errorRateLimited: "Today's usage limit has been reached. Please try again tomorrow.",
+    errorFreeLimitReached: 'After the free trial, this is limited to once a day. Please try again tomorrow.',
+    errorServer: 'Something went wrong. Please try again in a moment.',
+    documentTypeLabel: 'Document Type',
+    itemsTitle: 'Summary',
+    flagNormal: 'Normal Range',
+    flagAttention: 'Worth Checking',
+    flagUnclear: 'Hard to Read',
+    generalNotesTitle: 'General Notes',
+    ocrDisclaimer: "This is an AI's plain-language restatement of what's written on the document — it is not a medical diagnosis or advice. Please consult a healthcare provider for an accurate interpretation.",
+  },
+};
+
+const BROWSER_LANG_MAP: Record<string, Lang> = {
+  ja: 'ja',
+  ko: 'ko',
+  vi: 'vi',
+  zh: 'zh',
+  id: 'id',
+  tl: 'tl',
+  fil: 'tl',
+  th: 'th',
+  my: 'my',
+  ne: 'ne',
+  pt: 'pt',
+};
+
+export function detectDefaultLang(): Lang {
+  if (Platform.OS === 'web' && typeof navigator !== 'undefined' && navigator.language) {
+    const prefix = navigator.language.toLowerCase().split('-')[0];
+    return BROWSER_LANG_MAP[prefix] ?? 'en';
+  }
+  return 'en';
+}
+
+// STRINGS only has ko/ja/en filled in so far -- resolve any other detected/selected
+// language to English until the rest are translated, rather than crashing on a lookup.
+export function resolveStrings(lang: Lang): Record<string, string> {
+  return STRINGS[lang] ?? STRINGS.en!;
+}

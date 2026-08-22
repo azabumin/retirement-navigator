@@ -1,0 +1,45 @@
+{
+  "expo": {
+    "name": "노후준비 내비게이터 / 老後準備ナビ",
+    "slug": "retirement-navigator",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "retirementnavigator",
+    "userInterfaceStyle": "light",
+    "experiments": {
+      "typedRoutes": true,
+      "baseUrl": "/retirement-navigator"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSCameraUsageDescription": "건강검진표나 약수첩을 촬영해서 정리해 드리기 위해 카메라 접근 권한이 필요합니다."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#F0F4F8",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "permissions": ["CAMERA"]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "output": "static"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "건강검진표나 약수첩 사진을 분석하려면 사진 접근 권한이 필요합니다.",
+          "cameraPermission": "건강검진표나 약수첩을 촬영해서 정리해 드리기 위해 카메라 접근 권한이 필요합니다."
+        }
+      ]
+    ]
+  }
+}
